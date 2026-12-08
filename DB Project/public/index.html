@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuietSpot - Study Space Finder</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2b26;--mut:#66756f;--acc:#1f6f5b;--accbg:#e6f1ed;--line:#e3e8e4;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--acc);color:#fff;padding:10px 16px}
+header h1{font-size:20px;margin:0;cursor:pointer}
+header button{background:#ffffff22;color:#fff;border:1px solid #ffffff55;padding:6px 12px;border-radius:8px;cursor:pointer;margin-left:4px}
+header button:hover{background:#ffffff38}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h2,h3{margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accbg);border-color:var(--acc)}
+button.p{background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font:inherit}
+button.p:hover{filter:brightness(1.08)}button.p:disabled{background:#b9c4bf;cursor:not-allowed}
+button.s{background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+button.d{background:#fff;color:var(--bad);border:1px solid var(--bad);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 4px}.mut{color:var(--mut);font-size:14px}
+.tag{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:20px;padding:3px 10px;font-size:12px;margin:2px 4px 2px 0}
+.chk label{margin-right:12px;font-size:14px}
+form.box{max-width:380px;display:grid;gap:10px}
+/* top bar of detail page */
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;color:var(--mut)}
+.icon-btn:hover{background:#f1f4f2}
+.icon-btn svg{width:20px;height:20px;display:block}
+.icon-btn.on{color:var(--acc);border-color:var(--acc);background:var(--accbg)}
+.icon-btn.on svg{fill:var(--acc)}
+.place-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.place-head h2{font-size:24px;line-height:1.2}
+.section{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 10px}
+.section h3{font-size:18px}
+/* slots */
+.slots{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.slot{display:grid;grid-template-columns:1.2fr 1.2fr 1.3fr 112px 84px;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.slot:first-child{border-top:0}
+.slot.head{background:#f3f6f4;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:10px 20px}
+.slot .act{text-align:right}.slot input[type=number]{width:64px;text-align:center}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;background:var(--accbg);color:var(--acc)}
+.pill.low{background:#fff4d6;color:var(--warn)}.pill.full{background:#fde8e6;color:var(--bad)}
+@media(max-width:640px){.slot{grid-template-columns:1fr 1fr;gap:8px}.slot.head{display:none}.slot .act{text-align:left}}
+/* reviews */
+.review{margin-bottom:12px;position:relative}
+.rv-top{display:flex;align-items:center;gap:10px;padding-right:44px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.rv-name{font-weight:600}.stars{color:#d29a00;letter-spacing:1px;font-size:14px}
+.rv-text{margin:10px 0 0 46px}
+.kebab{position:absolute;top:14px;right:14px}
+.menu{position:absolute;right:0;top:42px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;min-width:150px;padding:6px;z-index:20}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:6px;cursor:pointer;font:inherit}
+.menu button:hover{background:#f1f4f2}.menu button.danger{color:var(--bad)}
+.rform{display:grid;gap:10px}
+.rform .r1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rform textarea{width:100%;min-height:70px;resize:none}
+.rform .r2{display:flex;justify-content:flex-end}
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#1d2b26;color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;box-shadow:0 8px 24px #0004}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--bad)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td,th{border-bottom:1px solid var(--line);padding:12px 14px;text-align:left;font-size:14px}th{background:#f3f6f4;color:var(--mut);font-size:12px;text-transform:uppercase}
+
+/* selects: custom arrow stays inside the box */
+select{appearance:none;-webkit-appearance:none;padding-right:34px;min-width:110px;cursor:pointer;
+ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2366756f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center}
+/* seat stepper: +/- always visible */
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.stepper button{width:30px;height:34px;border:0;background:#f3f6f4;cursor:pointer;font-size:18px;color:var(--ink);line-height:1}
+.stepper button:hover:not(:disabled){background:var(--accbg)}.stepper button:disabled{color:#b9c4bf;cursor:not-allowed}
+.stepper input{width:38px;border:0;border-radius:0;text-align:center;padding:7px 0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.slot small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+/* header */
+.hwrap{margin:0;padding:0 8px;display:flex;align-items:center;gap:10px;width:100%}
+.hwrap .sp{flex:1}
+.profile{position:relative}
+.avatar-btn{width:38px;height:38px;border-radius:50%;border:2px solid #ffffff88;background:#fff;color:var(--acc);font-weight:700;font-size:16px;cursor:pointer;padding:0;margin:0!important}
+.pmenu{position:absolute;right:0;top:48px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0003;min-width:230px;padding:8px;z-index:30}
+.pmenu .who{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.pmenu .who b{display:block}.pmenu .who span{color:var(--mut);font-size:13px}
+.pmenu button{display:block;width:100%;text-align:left;background:none!important;border:0!important;color:var(--ink)!important;padding:10px 12px;border-radius:8px;cursor:pointer;font:inherit;margin:0!important}
+.pmenu button:hover{background:#f1f4f2!important}.pmenu button.danger{color:var(--bad)!important}
+
+/* pages: profile, places, reports */
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 16px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.two .box,.wide{max-width:none}form.wide{max-width:640px}
+.lab{display:grid;gap:5px;font-size:13px;color:var(--mut)}.lab input,.lab select{color:var(--ink);font-size:15px;width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.end{justify-content:flex-end}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fgrid .full{grid-column:1/-1}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:6px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:26px;color:var(--acc)}.stat span{color:var(--mut);font-size:13px}
+.brow{display:grid;grid-template-columns:minmax(120px,190px) 1fr 84px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.track{background:#eef2ef;border-radius:20px;height:12px;overflow:hidden}.fill{background:var(--acc);height:100%;border-radius:20px}
+.brow .v{text-align:right;color:var(--mut)}
+.tbl-wrap{overflow-x:auto}
+.mini{padding:5px 10px;font-size:13px}
+.pmenu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+@media print{header,.noprint,#toast{display:none!important}body{background:#fff}.card,.stat{break-inside:avoid}}
+
+/* splash screen */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
+ background:radial-gradient(circle at 50% 35%,#2a8a72 0%,#1f6f5b 45%,#144a3d 100%);color:#fff;transition:opacity .5s ease,visibility .5s ease}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .logo{width:104px;height:104px;border-radius:30px;background:#ffffff1f;border:1.5px solid #ffffff55;display:flex;align-items:center;justify-content:center;animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
+#splash .logo svg{width:56px;height:56px}
+#splash h1{margin:0;font-size:38px;letter-spacing:.5px;animation:rise .7s .25s ease both}
+#splash p{margin:0;font-size:16px;opacity:.85;animation:rise .7s .45s ease both}
+#splash .ld{width:150px;height:4px;border-radius:4px;background:#ffffff33;overflow:hidden;margin-top:14px;animation:rise .7s .6s ease both}
+#splash .ld i{display:block;height:100%;width:0;background:#fff;border-radius:4px;animation:load 1.7s .3s ease forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes load{to{width:100%}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .ld i{width:100%}}
+
+/* onboarding + auth */
+#onb{position:fixed;inset:0;z-index:90;background:#fff;display:flex;flex-direction:column;padding:20px 24px 28px;transition:opacity .4s,visibility .4s}
+#onb[hidden]{display:none}
+#onb.hide{opacity:0;visibility:hidden}
+#onb .top{display:flex;justify-content:flex-end;min-height:36px}
+#onb .skip{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:6px 10px}
+#onb .slides{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#onb .slide{display:none;flex-direction:column;align-items:center;text-align:center;max-width:420px;animation:rise .5s ease both}
+#onb .slide.on{display:flex}
+#onb .art{width:210px;height:210px;border-radius:50%;background:var(--accbg);display:flex;align-items:center;justify-content:center;margin-bottom:30px}
+#onb .art svg{width:120px;height:120px}
+#onb h2{font-size:26px;margin:0 0 10px}#onb .slide p{color:var(--mut);font-size:16px;margin:0;line-height:1.55}
+#onb .bottom{display:flex;flex-direction:column;align-items:center;gap:20px}
+#onb .dots{display:flex;gap:8px}#onb .dots i{width:8px;height:8px;border-radius:8px;background:#cfd8d3;transition:.3s}
+#onb .dots i.on{width:26px;background:var(--acc)}
+#onb .next{width:100%;max-width:420px;padding:14px;font-size:16px;border-radius:12px}
+body.authmode{background:linear-gradient(#1f6f5b,#1f6f5b) top/100% 260px no-repeat,var(--bg)}
+body.authmode header{display:none}
+.auth{max-width:420px;margin:0 auto;padding-top:26px}
+.auth-brand{text-align:center;color:#fff;margin-bottom:22px}
+.auth-brand .lg{width:64px;height:64px;border-radius:20px;background:#ffffff26;border:1.5px solid #ffffff66;display:inline-flex;align-items:center;justify-content:center}
+.auth-brand .lg svg{width:34px;height:34px}.auth-brand h1{margin:10px 0 2px;font-size:28px}.auth-brand p{margin:0;opacity:.85;font-size:14px}
+.auth-card{padding:22px;box-shadow:0 12px 30px #0000001f}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#eef2ef;border-radius:10px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;padding:9px;border-radius:8px;cursor:pointer;font:inherit;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px #0002}
+.auth-card form{display:grid;gap:12px;max-width:none}.auth-card h2{font-size:20px;margin-bottom:2px}
+.auth-card .p{padding:12px;font-size:15px;width:100%}
+.or{text-align:center;color:var(--mut);font-size:13px;margin:14px 0 10px}
+.auth-card .s.guest{width:100%;padding:11px}
+</style></head><body>
+<div id="onb" hidden><div class="top"><button class="skip" onclick="onbDone()">Skip</button></div>
+<div class="slides">
+ <div class="slide on"><div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="#1f6f5b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.2-5.2"/><path d="M10.5 7.5v6M7.5 10.5h6" stroke-width="1.2"/></svg></div>
+  <h2>Find your quiet place</h2><p>Browse libraries, cafes and study rooms. Filter by noise level, city and facilities like Wi-Fi and power outlets.</p></div>
+ <div class="slide"><div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="#1f6f5b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8.5 15l2.5 2.5 4.5-4.5"/></svg></div>
+  <h2>Book your seat in seconds</h2><p>Pick a time slot, reserve the seats you need and manage your bookings. Rate places and save your favorites.</p></div>
+</div>
+<div class="bottom"><div class="dots"><i class="on"></i><i></i></div><button class="p next" onclick="onbNext()">Next</button></div></div>
+<div id="splash"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4.2 8 4.2 12 6c4-1.8 7.5-1.8 10-.5V19c-2.5-1.3-6-1.3-10 .5-4-1.8-7.5-1.8-10-.5z"/><path d="M12 6v13.5"/></svg></div>
+<h1>QuietSpot</h1><p>Find a calm place to study</p><div class="ld"><i></i></div></div>
+<header><div class="hwrap"><h1 onclick="home()">QuietSpot</h1><span class="sp"></span><span id="nav" style="display:flex;align-items:center;gap:8px"></span></div></header>
+<main><div id="app"></div></main><div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s), app = $('#app');
+let user = JSON.parse(localStorage.getItem('qs_user') || 'null'), token = localStorage.getItem('qs_token');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = t => { if(!t) return ''; let [h,m]=t.split(':').map(Number); const ap=h>=12&&h<24?'PM':'AM'; h=h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap; };
+const fdate = d => new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const stars = n => '★'.repeat(n)+'☆'.repeat(5-n);
+const ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+const ICON_HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+const ICON_DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+let toastT;
+function say(t, err){ const e=$('#toast'); if(!t){e.classList.remove('show');return;} e.textContent=t; e.className='show'+(err?' err':''); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('show'),3000); }
+document.addEventListener('click',e=>{ if(!e.target.closest('.kebab')) document.querySelectorAll('.menu').forEach(m=>m.remove()); });
+function menu(btn,rid,pid){ const k=btn.parentElement, old=k.querySelector('.menu'); document.querySelectorAll('.menu').forEach(m=>m.remove()); if(old) return;
+  k.insertAdjacentHTML('beforeend',`<div class="menu"><button onclick="editRev()">Edit review</button><button class="danger" onclick="delRev(${rid},${pid})">Delete review</button></div>`); }
+function editRev(){ document.querySelectorAll('.menu').forEach(m=>m.remove()); const f=$('#rc'); f.focus(); f.scrollIntoView({behavior:'smooth',block:'center'}); }
+
+async function api(url, method='GET', body) {
+  const r = await fetch('/api' + url, { method,
+    headers: { 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer '+token } : {}) },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+const run = fn => async (...a) => { try { say(''); await fn(...a); } catch (e) { say(e.message, true); } };
+
+function nav() {
+  $('#nav').innerHTML = user
+    ? `<button onclick="home()">Places</button>
+       <div class="profile"><button class="avatar-btn" onclick="event.stopPropagation();pmenu()" aria-label="Profile">${esc(user.full_name[0].toUpperCase())}</button></div>`
+    : `<button onclick="loginView()">Login</button><button onclick="regView()">Register</button>`;
+}
+const isMgr = () => user && (user.role === 'Place_Owner' || user.role === 'Admin');
+const isAdm = () => user && user.role === 'Admin';
+function pmenu() {
+  const old = document.querySelector('.pmenu'); document.querySelectorAll('.pmenu').forEach(m => m.remove()); if (old) return;
+  document.querySelector('.profile').insertAdjacentHTML('beforeend',
+   `<div class="pmenu"><div class="who"><b>${esc(user.full_name)}</b><span>${esc(String(user.role).replace('_',' '))}</span></div>
+    <button onclick="profile()">👤 &nbsp;My profile</button><button onclick="favs()">♡ &nbsp;Favorites</button><button onclick="mine()">🗓 &nbsp;My bookings</button>
+    ${isMgr() ? `<hr><button onclick="myPlaces()">🏢 &nbsp;${isAdm()?'All places':'My places'}</button><button onclick="reports()">📊 &nbsp;Reports</button>` : ''}
+    ${isAdm() ? `<button onclick="usersView()">👥 &nbsp;Users</button>` : ''}
+    <hr><button class="danger" onclick="logout()">⎋ &nbsp;Logout</button></div>`);
+}
+document.addEventListener('click', e => { if (!e.target.closest('.profile') || e.target.closest('.pmenu button')) document.querySelectorAll('.pmenu').forEach(m => m.remove()); });
+function logout() { document.querySelectorAll('.pmenu').forEach(m => m.remove()); localStorage.removeItem('qs_token'); localStorage.removeItem('qs_user'); user = token = null; nav(); authScreen('login'); }
+
+// ---------- home: search + filters ----------
+const home = run(async () => {
+  const facs = await api('/facilities');
+  app.innerHTML = `<div class="bar">
+    <input id="q" placeholder="Search name or city">
+    <select id="city"><option value="">All cities</option><option>Rawalpindi</option><option>Islamabad</option><option>Lahore</option></select>
+    <select id="noise"><option value="">Any noise</option><option>Silent</option><option>Quiet</option><option>Moderate</option></select>
+    <button class="p" onclick="search()">Search</button></div>
+    <div class="chk bar">${facs.map(f=>`<label><input type="checkbox" class="fac" value="${f.facility_id}"> ${esc(f.facility_name)}</label>`).join('')}</div>
+    <div id="list" class="grid"></div>`;
+  await search();
+});
+const search = run(async () => {
+  const p = new URLSearchParams();
+  if ($('#q').value) p.set('q', $('#q').value);
+  if ($('#city').value) p.set('city', $('#city').value);
+  if ($('#noise').value) p.set('noise', $('#noise').value);
+  const f = [...document.querySelectorAll('.fac:checked')].map(x => x.value).join(',');
+  if (f) p.set('facilities', f);
+  const rows = await api('/places?' + p);
+  $('#list').innerHTML = rows.length ? rows.map(r => `<div class="card">
+    <h3>${esc(r.name)}</h3><div class="mut">${esc(r.address)}, ${esc(r.city)}</div>
+    <p><span class="tag">${esc(r.noise_level)}</span> <span class="tag">${r.avg_rating ?? '-'} ★ (${r.total_reviews})</span></p>
+    <div class="mut">${hm(r.opening_time)} – ${hm(r.closing_time)}</div><br>
+    <button class="p" onclick="detail(${r.place_id})">View &amp; book</button></div>`).join('')
+    : '<p class="mut">No places found.</p>';
+});
+
+// ---------- detail ----------
+const detail = run(async id => {
+  const p = await api('/places/' + id);
+  let isFav = false, mineRev = null;
+  if (user) { isFav = (await api('/favorites')).some(f => f.place_id === id); mineRev = p.reviews.find(r => r.user_id === user.user_id); }
+  app.innerHTML = `<button class="icon-btn" onclick="home()" title="Back" aria-label="Back">${ICON_BACK}</button>
+  <div class="card" style="margin-top:12px">
+   <div class="place-head"><h2>${esc(p.name)}</h2>
+     ${user ? `<button class="icon-btn ${isFav?'on':''}" onclick="fav(${id},${!isFav})" title="${isFav?'Remove from favorites':'Save to favorites'}" aria-label="Favorite">${ICON_HEART}</button>` : ''}</div>
+   <p class="mut" style="margin:8px 0 12px">${esc(p.description)}</p>
+   <div class="mut" style="margin-bottom:10px">📍 ${esc(p.address)}, ${esc(p.city)} &nbsp;·&nbsp; 🕒 ${hm(p.opening_time)} – ${hm(p.closing_time)}</div>
+   <span class="tag">${esc(p.noise_level)}</span><span class="tag">${p.avg_rating ?? '-'} ★ · ${p.total_reviews} review${p.total_reviews==1?'':'s'}</span>
+   ${p.facilities.map(f=>`<span class="tag">${esc(f.facility_name)}</span>`).join('')}</div>
+
+  <div class="section"><h3>Available time slots</h3></div>
+  <div class="slots">
+   <div class="slot head"><div>Date</div><div>Time</div><div>Availability</div><div>Seats</div><div></div></div>
+   ${p.slots.map(s=>{ const f=s.seats_available, cl=f<1?'full':(f<=3?'low':''),
+       label=f<1?'Fully booked':(f==1?'Last seat!':(f<=3?'Only '+f+' seats left':f+' seats left'));
+     return `<div class="slot"><div>${fdate(s.slot_date)}</div><div>${hm(s.start_time)} – ${hm(s.end_time)}</div>
+     <div><span class="pill ${cl}">${label}</span><small>${s.total_seats} seats in total</small></div>
+     <div><div class="stepper"><button type="button" onclick="step(${s.availability_id},-1)" ${f<1?'disabled':''}>−</button><input type="number" id="n${s.availability_id}" value="1" min="1" max="${Math.max(f,1)}" readonly ${f<1?'disabled':''}><button type="button" onclick="step(${s.availability_id},1)" ${f<1?'disabled':''}>+</button></div></div>
+     <div class="act"><button class="p" ${f<1?'disabled':''} onclick="book(${s.availability_id},${id})">Book</button></div></div>`; }).join('')
+     || '<div class="slot"><div class="mut">No slots yet</div></div>'}
+  </div>
+
+  <div class="section"><h3>Reviews</h3></div>
+  ${p.reviews.map(r=>`<div class="card review">
+    <div class="rv-top"><div class="avatar">${esc(r.full_name[0])}</div>
+      <div><div class="rv-name">${esc(r.full_name)}</div><div class="stars">${stars(r.rating)}</div></div></div>
+    ${r.comment ? `<div class="rv-text">${esc(r.comment)}</div>` : ''}
+    ${user && user.user_id===r.user_id ? `<div class="kebab"><button class="icon-btn" style="border:0" aria-label="More" onclick="event.stopPropagation();menu(this,${r.review_id},${id})">${ICON_DOTS}</button></div>`:''}</div>`).join('') || '<p class="mut">No reviews yet.</p>'}
+  ${user ? `<div class="card rform"><b>${mineRev?'Update your review':'Write a review'}</b>
+    <div class="r1"><label class="mut">Rating</label><select id="rt">${[5,4,3,2,1].map(n=>`<option value="${n}" ${mineRev&&mineRev.rating===n?'selected':''}>${n} ★</option>`).join('')}</select></div>
+    <textarea id="rc" placeholder="Share your experience (optional)">${esc(mineRev?mineRev.comment:'')}</textarea>
+    <div class="r2"><button class="p" onclick="review(${id})">Save review</button></div></div>` : '<p class="mut">Login to book or review.</p>'}`;
+});
+function step(aid,d){ const i=$('#n'+aid), v=Number(i.value)+d; i.value=Math.min(Number(i.max),Math.max(1,v)); }
+const book = run(async (aid, pid) => {
+  if (!user) return loginView();
+  await api('/bookings', 'POST', { availability_id: aid, seats_booked: Number($('#n'+aid).value) });
+  await detail(pid); say('Booking confirmed!');
+});
+const review = run(async id => { await api(`/places/${id}/reviews`, 'POST', { rating: $('#rt').value, comment: $('#rc').value }); await detail(id); say('Review saved'); });
+const delRev = run(async (rid, id) => { if (!confirm('Delete your review?')) return; await api('/reviews/' + rid, 'DELETE'); await detail(id); say('Review deleted'); });
+const fav = run(async (id, add) => { await api('/favorites/' + id, add ? 'POST' : 'DELETE'); await detail(id); say(add ? 'Added to favorites' : 'Removed from favorites'); });
+
+// ---------- my bookings / favorites ----------
+const mine = run(async () => {
+  const rows = await api('/my-bookings');
+  app.innerHTML = `<h2>My bookings</h2><table><tr><th>Place</th><th>Date</th><th>Time</th><th>Seats</th><th>Status</th><th></th></tr>
+  ${rows.map(b=>`<tr><td>${esc(b.place)}</td><td>${fdate(b.slot_date)}</td><td>${hm(b.start_time)} – ${hm(b.end_time)}</td><td>${b.seats_booked}</td><td>${b.status}</td>
+  <td>${b.status==='Confirmed'?`<button class="d" onclick="cancelB(${b.booking_id})">Cancel</button>`:''}</td></tr>`).join('') || '<tr><td colspan=6 class="mut">No bookings</td></tr>'}</table>`;
+});
+const cancelB = run(async id => { await api(`/bookings/${id}/cancel`, 'PUT'); await mine(); say('Booking cancelled'); });
+const favs = run(async () => {
+  const rows = await api('/favorites');
+  app.innerHTML = `<h2>Favorites</h2><div class="grid">${rows.map(r=>`<div class="card"><h3>${esc(r.name)}</h3>
+   <div class="mut">${esc(r.city)} · ${esc(r.noise_level)} · ${r.avg_rating ?? '-'} ★</div><br><button class="p" onclick="detail(${r.place_id})">Open</button></div>`).join('') || '<p class="mut">Nothing saved yet.</p>'}</div>`;
+});
+
+// ---------- onboarding ----------
+let onbI = 0;
+function onbShow(i) {
+  onbI = i; document.querySelectorAll('#onb .slide').forEach((x, k) => x.classList.toggle('on', k === i));
+  document.querySelectorAll('#onb .dots i').forEach((x, k) => x.classList.toggle('on', k === i));
+  $('#onb .next').textContent = i === 1 ? 'Get started' : 'Next';
+}
+function onbNext() { if (onbI < 1) onbShow(onbI + 1); else onbDone(); }
+function onbDone() {
+  try { sessionStorage.setItem('qs_onb', '1'); } catch (e) {}
+  const o = $('#onb'); o.classList.add('hide'); setTimeout(() => o.remove(), 500);
+}
+
+// ---------- login / register screen ----------
+const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4.2 8 4.2 12 6c4-1.8 7.5-1.8 10-.5V19c-2.5-1.3-6-1.3-10 .5-4-1.8-7.5-1.8-10-.5z"/><path d="M12 6v13.5"/></svg>';
+function authScreen(mode) {
+  document.body.classList.add('authmode'); document.querySelectorAll('.pmenu').forEach(m => m.remove());
+  const login = mode === 'login';
+  app.innerHTML = `<div class="auth"><div class="auth-brand"><span class="lg">${LOGO}</span><h1>QuietSpot</h1><p>Find a calm place to study</p></div>
+  <div class="card auth-card"><div class="tabs"><button class="${login?'on':''}" onclick="authScreen('login')">Login</button><button class="${login?'':'on'}" onclick="authScreen('register')">Create account</button></div>
+  ${login ? `<form onsubmit="doLogin(event)"><h2>Welcome back</h2>
+    <label class="lab">Email<input id="e" type="email" placeholder="you@example.com" required></label>
+    <label class="lab">Password<input id="pw" type="password" placeholder="Your password" required></label>
+    <button class="p">Login</button></form>`
+  : `<form onsubmit="doReg(event)"><h2>Create your account</h2>
+    <label class="lab">Full name<input id="n" required></label>
+    <label class="lab">Email<input id="e" type="email" required></label>
+    <label class="lab">Password (min 6)<input id="pw" type="password" minlength="6" required></label>
+    <label class="lab">Phone (optional)<input id="ph"></label>
+    <label class="lab">University (optional)<input id="un"></label>
+    <button class="p">Create account</button></form>`}
+  <div class="or">or</div><button class="s guest" onclick="guest()">Continue as guest</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+const loginView = () => authScreen('login');
+const regView = () => authScreen('register');
+function leaveAuth() { document.body.classList.remove('authmode'); }
+function guest() { leaveAuth(); nav(); home(); }
+const doLogin = run(async ev => {
+  ev.preventDefault();
+  const r = await api('/login', 'POST', { email: $('#e').value, password: $('#pw').value });
+  token = r.token; user = r.user; localStorage.setItem('qs_token', token); localStorage.setItem('qs_user', JSON.stringify(user));
+  leaveAuth(); nav(); await home(); say('Welcome, ' + user.full_name.split(' ')[0] + '!');
+});
+const doReg = run(async ev => {
+  ev.preventDefault();
+  await api('/register', 'POST', { full_name: $('#n').value, email: $('#e').value, password: $('#pw').value, phone: $('#ph').value, university: $('#un').value });
+  authScreen('login'); say('Account created! Please login.');
+});
+
+
+// ================= profile =================
+const pageHead = (t, right='') => `<div class="phead"><h2>${t}</h2><div>${right}</div></div>`;
+const backBtn = fn => `<button class="icon-btn" onclick="${fn}" title="Back" aria-label="Back">${ICON_BACK}</button>`;
+const profile = run(async () => {
+  const u = await api('/profile');
+  app.innerHTML = pageHead('My profile') + `<div class="two">
+   <form class="card box" onsubmit="saveProfile(event)"><h3>Personal details</h3>
+    <label class="lab">Full name<input id="pn" value="${esc(u.full_name)}" required></label>
+    <label class="lab">Email<input value="${esc(u.email)}" disabled></label>
+    <label class="lab">Phone<input id="pp" value="${esc(u.phone)}"></label>
+    <label class="lab">University<input id="pu" value="${esc(u.university)}"></label>
+    <div><button class="p">Save changes</button></div></form>
+   <form class="card box" onsubmit="savePass(event)"><h3>Change password</h3>
+    <label class="lab">Old password<input id="op" type="password" required></label>
+    <label class="lab">New password (min 6)<input id="np" type="password" minlength="6" required></label>
+    <div><button class="p">Change password</button></div></form></div>`;
+});
+const saveProfile = run(async ev => {
+  ev.preventDefault();
+  await api('/profile', 'PUT', { full_name: $('#pn').value, phone: $('#pp').value, university: $('#pu').value });
+  user.full_name = $('#pn').value; localStorage.setItem('qs_user', JSON.stringify(user)); nav(); say('Profile updated');
+});
+const savePass = run(async ev => {
+  ev.preventDefault();
+  await api('/password', 'PUT', { old_password: $('#op').value, new_password: $('#np').value });
+  $('#op').value = $('#np').value = ''; say('Password changed');
+});
+
+// ================= owner / admin: places =================
+const myPlaces = run(async () => {
+  const rows = await api('/my-places');
+  app.innerHTML = pageHead(isAdm() ? 'All places' : 'My places', `<button class="p" onclick="placeForm()">+ Add place</button>`) +
+   (rows.length ? `<div class="grid">${rows.map(r => `<div class="card"><h3>${esc(r.name)}</h3>
+     <div class="mut">${esc(r.address)}, ${esc(r.city)}</div>
+     <p><span class="tag">${esc(r.noise_level)}</span><span class="tag">${r.total_seats} seats</span><span class="tag">${r.slots} slot${r.slots==1?'':'s'}</span></p>
+     <div class="row"><button class="p mini" onclick="manage(${r.place_id})">Slots &amp; bookings</button>
+     <button class="s mini" onclick="placeForm(${r.place_id})">Edit</button>
+     <button class="d mini" onclick="delPlace(${r.place_id})">Delete</button></div></div>`).join('')}</div>`
+    : '<div class="card"><p class="mut">No places yet. Click <b>+ Add place</b> to create your first one.</p></div>');
+});
+const delPlace = run(async id => {
+  if (!confirm('Delete this place with all its slots, reviews and favorites?')) return;
+  await api('/places/' + id, 'DELETE'); await myPlaces(); say('Place deleted');
+});
+const placeForm = run(async id => {
+  const facs = await api('/facilities');
+  let p = { name:'', description:'', address:'', city:'', noise_level:'Quiet', opening_time:'09:00:00', closing_time:'21:00:00', total_seats:20, image_url:'', facilities:[] };
+  if (id) p = await api('/places/' + id);
+  const sel = new Set(p.facilities.map(f => f.facility_id));
+  app.innerHTML = backBtn('myPlaces()') + pageHead(id ? 'Edit place' : 'Add new place') + `
+  <form class="card box wide" onsubmit="savePlace(event,${id||0})"><div class="fgrid">
+   <label class="lab full">Place name<input id="f_name" value="${esc(p.name)}" required></label>
+   <label class="lab full">Description<input id="f_desc" value="${esc(p.description)}"></label>
+   <label class="lab">Address<input id="f_addr" value="${esc(p.address)}" required></label>
+   <label class="lab">City<input id="f_city" value="${esc(p.city)}" required></label>
+   <label class="lab">Noise level<select id="f_noise">${['Silent','Quiet','Moderate'].map(n=>`<option ${p.noise_level===n?'selected':''}>${n}</option>`).join('')}</select></label>
+   <label class="lab">Total seats<input id="f_seats" type="number" min="1" value="${p.total_seats}" required></label>
+   <label class="lab">Opening time<input id="f_open" type="time" value="${(p.opening_time||'').slice(0,5)}" required></label>
+   <label class="lab">Closing time<input id="f_close" type="time" value="${(p.closing_time||'').slice(0,5)}" required></label>
+   <label class="lab full">Image link (optional)<input id="f_img" value="${esc(p.image_url)}"></label>
+   <div class="full"><div class="mut" style="margin-bottom:6px">Facilities</div><div class="chk">${facs.map(f=>`<label><input type="checkbox" class="pf" value="${f.facility_id}" ${sel.has(f.facility_id)?'checked':''}> ${esc(f.facility_name)}</label>`).join('')}</div></div>
+  </div><div class="row" style="margin-top:16px"><button class="p">${id ? 'Save changes' : 'Add place'}</button><button type="button" class="s" onclick="myPlaces()">Cancel</button></div></form>`;
+});
+const savePlace = run(async (ev, id) => {
+  ev.preventDefault();
+  const body = { name: $('#f_name').value, description: $('#f_desc').value, address: $('#f_addr').value, city: $('#f_city').value,
+    noise_level: $('#f_noise').value, opening_time: $('#f_open').value, closing_time: $('#f_close').value,
+    total_seats: Number($('#f_seats').value), image_url: $('#f_img').value };
+  const fids = [...document.querySelectorAll('.pf:checked')].map(x => Number(x.value));
+  let pid = id;
+  if (id) await api('/places/' + id, 'PUT', body); else pid = (await api('/places', 'POST', body)).place_id;
+  await api(`/places/${pid}/facilities`, 'PUT', { facility_ids: fids });
+  await myPlaces(); say(id ? 'Place updated' : 'Place added');
+});
+
+// ---- slots & bookings of one place ----
+const manage = run(async id => {
+  const [p, bk] = await Promise.all([api('/places/' + id), api(`/places/${id}/bookings`)]);
+  app.innerHTML = backBtn('myPlaces()') + pageHead(esc(p.name)) + `
+  <form class="card" onsubmit="addSlot(event,${id})"><h3 style="margin-bottom:12px">Add a time slot</h3>
+   <div class="row"><label class="lab">Date<input id="s_date" type="date" required></label>
+   <label class="lab">Start<input id="s_start" type="time" required></label>
+   <label class="lab">End<input id="s_end" type="time" required></label>
+   <label class="lab">Seats<input id="s_seats" type="number" min="1" value="10" style="width:90px" required></label>
+   <button class="p" style="align-self:end">Add slot</button></div></form>
+  <div class="section"><h3>Slots</h3></div><div class="tbl-wrap"><table><tr><th>Date</th><th>Time</th><th>Free / total</th><th></th></tr>
+  ${p.slots.map(s=>`<tr><td>${fdate(s.slot_date)}</td><td>${hm(s.start_time)} – ${hm(s.end_time)}</td><td>${s.seats_available} / ${s.total_seats}</td>
+   <td style="text-align:right"><button class="d mini" onclick="delSlot(${s.availability_id},${id})">Delete</button></td></tr>`).join('') || '<tr><td colspan=4 class="mut">No slots yet</td></tr>'}</table></div>
+  <div class="section"><h3>Bookings</h3></div><div class="tbl-wrap"><table><tr><th>Student</th><th>Date</th><th>Time</th><th>Seats</th><th>Status</th></tr>
+  ${bk.map(b=>`<tr><td>${esc(b.full_name)}</td><td>${fdate(b.slot_date)}</td><td>${hm(b.start_time)} – ${hm(b.end_time)}</td><td>${b.seats_booked}</td><td>${b.status}</td></tr>`).join('') || '<tr><td colspan=5 class="mut">No bookings yet</td></tr>'}</table></div>`;
+});
+const addSlot = run(async (ev, id) => {
+  ev.preventDefault();
+  if ($('#s_end').value <= $('#s_start').value) throw new Error('End time must be after start time');
+  await api(`/places/${id}/slots`, 'POST', { slot_date: $('#s_date').value, start_time: $('#s_start').value, end_time: $('#s_end').value, total_seats: Number($('#s_seats').value) });
+  await manage(id); say('Slot added');
+});
+const delSlot = run(async (sid, pid) => {
+  if (!confirm('Delete this slot?')) return;
+  await api('/slots/' + sid, 'DELETE'); await manage(pid); say('Slot deleted');
+});
+
+// ================= reports =================
+const num = v => Number(v || 0);
+function bars(items, label, val, suffix='', max) {
+  const m = max || Math.max(1, ...items.map(i => num(i[val])));
+  return items.length ? items.map(i => `<div class="brow"><div>${esc(i[label])}</div><div class="track"><div class="fill" style="width:${Math.round(num(i[val])/m*100)}%"></div></div><div class="v">${num(i[val])}${suffix}</div></div>`).join('')
+    : '<p class="mut">No data yet.</p>';
+}
+let lastReport = null;
+const reports = run(async () => {
+  const r = lastReport = await api('/reports');
+  const st = n => num((r.by_status.find(x => x.status === n) || {}).bookings);
+  const seatsBooked = r.by_status.filter(x => x.status !== 'Cancelled').reduce((a, x) => a + num(x.seats), 0);
+  const active = st('Confirmed') + st('Completed');
+  const util = r.util.map(u => ({ name: u.name, pct: num(u.offered) ? Math.round(num(u.booked) / num(u.offered) * 100) : 0, booked: num(u.booked), offered: num(u.offered) }));
+  app.innerHTML = pageHead(r.scope === 'all' ? 'Reports – all places' : 'Reports – my places',
+     `<span class="noprint row"><button class="s" onclick="window.print()">🖨 Print</button><button class="s" onclick="csvReport()">⬇ Download CSV</button></span>`) + `
+  <div class="stat-row"><div class="stat"><b>${r.places}</b><span>Places</span></div><div class="stat"><b>${active}</b><span>Active bookings</span></div>
+   <div class="stat"><b>${seatsBooked}</b><span>Seats booked</span></div><div class="stat"><b>${st('Cancelled')}</b><span>Cancelled bookings</span></div>
+   ${r.users.length ? `<div class="stat"><b>${r.users.reduce((a,u)=>a+num(u.c),0)}</b><span>Users (${r.users.map(u=>u.c+' '+u.role.replace('_',' ')).join(', ')})</span></div>` : ''}</div>
+  <div class="section"><h3>Bookings per month</h3></div><div class="card">${bars(r.monthly, 'booking_month', 'total_bookings')}</div>
+  <div class="section"><h3>Most booked places</h3></div><div class="card">${bars(r.top, 'name', 'bookings')}</div>
+  <div class="section"><h3>Seat usage per place</h3></div><div class="card">${bars(util, 'name', 'pct', '%', 100)}</div>
+  <div class="section"><h3>Ratings</h3></div><div class="tbl-wrap"><table><tr><th>Place</th><th>Average rating</th><th>Reviews</th></tr>
+   ${r.ratings.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.avg_rating ?? '-'} ★</td><td>${x.total_reviews}</td></tr>`).join('') || '<tr><td colspan=3 class="mut">No data</td></tr>'}</table></div>`;
+});
+function csvReport() {
+  const r = lastReport; if (!r) return;
+  const rows = [['Place','Bookings','Seats booked','Seats offered','Avg rating','Reviews']];
+  r.top.forEach(t => { const u = r.util.find(x => x.name === t.name) || {}, g = r.ratings.find(x => x.name === t.name) || {};
+    rows.push([t.name, num(t.bookings), num(t.seats), num(u.offered), g.avg_rating ?? '', g.total_reviews ?? '']); });
+  const csv = rows.map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'quietspot_report.csv'; a.click();
+}
+
+// ================= admin: users =================
+const usersView = run(async () => {
+  const rows = await api('/admin/users');
+  app.innerHTML = pageHead('Users') + `<div class="tbl-wrap"><table><tr><th>Name</th><th>Email</th><th>University</th><th>Role</th><th>Joined</th><th></th></tr>
+  ${rows.map(u => { const me = u.user_id === user.user_id; return `<tr><td>${esc(u.full_name)}${me?' <span class="tag">you</span>':''}</td><td>${esc(u.email)}</td><td>${esc(u.university)}</td>
+   <td><select ${me?'disabled':''} onchange="setRole(${u.user_id},this.value)">${['Student','Place_Owner','Admin'].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r.replace('_',' ')}</option>`).join('')}</select></td>
+   <td>${esc(String(u.created_at||'').slice(0,10))}</td><td style="text-align:right">${me?'':`<button class="d mini" onclick="delUser(${u.user_id})">Delete</button>`}</td></tr>`; }).join('')}</table></div>`;
+});
+const setRole = run(async (id, role) => { await api(`/admin/users/${id}/role`, 'PUT', { role }); say('Role updated. That user must login again.'); });
+const delUser = run(async id => { if (!confirm('Delete this user and their bookings, reviews and favorites?')) return; await api('/admin/users/' + id, 'DELETE'); await usersView(); say('User deleted'); });
+
+nav();
+if (user) home();
+else {
+  authScreen('login');
+  let seen = null; try { seen = sessionStorage.getItem('qs_onb'); } catch (e) {}
+  if (!seen) $('#onb').hidden = false; else $('#onb').remove();
+}
+if (user) $('#onb').remove();
+setTimeout(()=>{const sp=document.getElementById('splash'); if(sp){sp.classList.add('hide'); setTimeout(()=>sp.remove(),600);}}, 2200);
+</script></body></html>
